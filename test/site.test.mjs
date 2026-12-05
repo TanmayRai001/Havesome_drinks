@@ -35,6 +35,35 @@ test('nothing scrolls sideways on a phone', async () => {
   await page.size(1440, 900);
 });
 
+test('add to bag takes the drink shown on the panel, even mid-switch', async () => {
+  await page.load();
+  await thumb(1);
+  await sleep(300);
+  const shown = await page.run(TITLE);
+  await page.run(`document.querySelector('#panel .add').click()`);
+  assert.equal(await page.run(`document.querySelector('#bagList h3').textContent`), `${shown} × 1`);
+});
+
+test('the last drink chosen wins', async () => {
+  await page.load();
+  await thumb(2);
+  await sleep(300);
+  await thumb(4);
+  await thumb(2);
+  await sleep(3000);
+  assert.equal(await page.run(TITLE), NAMES[2]);
+});
+
+test('arrow keys switch drinks only without Alt, Ctrl or Command', async () => {
+  const press = extra => page.run(`dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, ${extra} })); 1`);
+  await page.load();
+  for (const key of ['altKey', 'ctrlKey', 'metaKey']) await press(`${key}: true`);
+  await sleep(1500);
+  assert.equal(await page.run(TITLE), NAMES[0]);
+  await press('');
+  await page.until(`${TITLE} === '${NAMES[5]}'`);
+});
+
 test('no script errors', () => {
   assert.deepEqual(page.errors, []);
 });
