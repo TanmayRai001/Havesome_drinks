@@ -90,6 +90,12 @@ test('only the drinks nearby are downloaded at first', async () => {
   assert.ok(asked('sp-mango-l'));
 });
 
+test('no social link is shown until its address is filled in', async () => {
+  await page.load();
+  assert.equal(await page.run(`document.querySelector('#follow').offsetHeight`), 0);
+  assert.equal(await page.run(`document.querySelectorAll('a[href*="instagram"], a[href*="tiktok"], a[href*="pinterest"]').length`), 0);
+});
+
 test('no script errors', () => {
   assert.deepEqual(page.errors, []);
 });

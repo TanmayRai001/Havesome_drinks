@@ -46,6 +46,8 @@ Open http://localhost:8000. Serve it rather than double-clicking `index.html`: b
 | `img/` | WebP cups and ingredients |
 | `test/` | Browser checks: `node --test test/site.test.mjs` |
 
+To show social links in the footer, put your addresses in `SOCIAL` near the end of `app.js`.
+
 Each drink is one object in the `D` array at the top of `app.js`: name, price, colours, options and where each ingredient floats. Change a price or a colour there and the whole page follows. Animations use the Web Animations API and CSS 3D transforms.
 
 ## Contributing
