@@ -79,6 +79,17 @@ test('a damaged saved bag is ignored', async () => {
   assert.equal(await page.run(`document.querySelector('#bagTotal').textContent`), '₹0');
 });
 
+test('only the drinks nearby are downloaded at first', async () => {
+  await page.load();
+  await sleep(1000);
+  const asked = name => page.requests.includes(`/img/${name}.webp`);
+  assert.ok(asked('sp-matcha-l') && asked('sp-caramel-l') && asked('sp-mocha-l'), 'current drink and neighbours');
+  assert.ok(!asked('sp-mango-l'), 'a far drink waits its turn');
+  await thumb(3);
+  await page.until(`${TITLE} === '${NAMES[3]}'`);
+  assert.ok(asked('sp-mango-l'));
+});
+
 test('no script errors', () => {
   assert.deepEqual(page.errors, []);
 });
