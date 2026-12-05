@@ -1,5 +1,7 @@
 # Havesome
 
+[![Browser checks](https://github.com/TanmayRai001/Havesome_drinks/actions/workflows/test.yml/badge.svg)](https://github.com/TanmayRai001/Havesome_drinks/actions/workflows/test.yml)
+
 **Six drinks, six worlds.** An animated drink-brand website written in plain HTML, CSS and JavaScript. No framework, no build step, no JavaScript libraries.
 
 ### [Try it live](https://tanmayrai001.github.io/Havesome_drinks/)
@@ -42,6 +44,7 @@ Open http://localhost:8000. Serve it rather than double-clicking `index.html`: b
 | `styles.css` | Layout, colour variables, phone layouts, reduced motion |
 | `app.js` | Drink data, scene building, transitions, bag |
 | `img/` | WebP cups and ingredients |
+| `test/` | Browser checks: `node --test test/site.test.mjs` |
 
 Each drink is one object in the `D` array at the top of `app.js`: name, price, colours, options and where each ingredient floats. Change a price or a colour there and the whole page follows. Animations use the Web Animations API and CSS 3D transforms.
 

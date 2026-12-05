@@ -1,0 +1,40 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { open, sleep } from './browser.mjs';
+
+const NAMES = ['Matcha Ritual', 'Caramel Cloud', 'Strawberry Crush', 'Tropical Escape', 'Berry Dream', 'Midnight Mocha'];
+const TITLE = `document.querySelector('#panel header small').textContent`;
+const thumb = i => page.run(`document.querySelectorAll('#thumbs button')[${i}].click()`);
+
+let page;
+before(async () => { page = await open(fileURLToPath(new URL('..', import.meta.url))); });
+after(async () => { await page.close(); });
+
+test('every drink can be opened', async () => {
+  await page.load();
+  for (let i = 1; i < NAMES.length; i++) {
+    await thumb(i);
+    await page.until(`${TITLE} === '${NAMES[i]}'`);
+    await sleep(900);
+  }
+  assert.equal(await page.run(`[...document.images].filter(x => x.complete && !x.naturalWidth).length`), 0);
+});
+
+test('adding to the bag shows the drink and its price', async () => {
+  await page.load();
+  await page.run(`document.querySelector('#panel .add').click()`);
+  assert.equal(await page.run(`document.querySelector('#bagList h3').textContent`), 'Matcha Ritual × 1');
+  assert.equal(await page.run(`document.querySelector('#bagTotal').textContent`), '₹135');
+});
+
+test('nothing scrolls sideways on a phone', async () => {
+  await page.size(390, 844);
+  await page.load();
+  assert.equal(await page.run(`document.documentElement.scrollWidth - innerWidth`), 0);
+  await page.size(1440, 900);
+});
+
+test('no script errors', () => {
+  assert.deepEqual(page.errors, []);
+});
