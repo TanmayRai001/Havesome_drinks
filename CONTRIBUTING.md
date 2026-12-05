@@ -18,6 +18,7 @@ There is nothing to install or build.
 
 ## Before you open the pull request
 
+- Run `node --test test/site.test.mjs` (Node 22 or newer and Chrome or Edge, no packages). GitHub runs the same checks on your pull request.
 - Switch through all six drinks and check the browser console for errors.
 - Check a phone width, around 390px.
 - Turn on reduced motion in your system settings and check that the page still works.
