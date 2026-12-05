@@ -143,6 +143,17 @@ panel.addEventListener('click', e => {
 });
 panel.addEventListener('submit', e => e.preventDefault());
 
+/* ---------- Pictures are fetched when a drink is about to be needed ---------- */
+const fetched = new Map();
+const picture = n => {
+  if (!fetched.has(n)) fetched.set(n, new Promise(done => { const img = new Image(); img.onload = img.onerror = done; img.src = IMG(n); }));
+  return fetched.get(n);
+};
+const worldPictures = i => Promise.all(['cup-' + D[i].id, ...D[i].items.map(x => x[0])].map(picture));
+/* Fetch the drinks on either side while the browser is idle */
+const loadNear = i => (window.requestIdleCallback || setTimeout)(() => [1, D.length - 1].forEach(k => worldPictures((i + k) % D.length)));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
 /* ---------- Switching worlds ---------- */
 // Logo arrow shades for each drink: [on the drink's own background, on dark surfaces]
 const SHADES = {
@@ -191,8 +202,9 @@ function go(to, dir) {
   $$('i', oldW).forEach((e, k) => anim(e, [{ transform: 'none', opacity: 1 }, { transform: `translateX(${-110 * dir}%) skewX(${12 * dir}deg)`, opacity: 0 }], { duration: 520, delay: k * 26, easing: 'ease-in', fill: 'forwards' }));
   anim(oldW, [{ opacity: 1 }, { opacity: 0 }], { duration: 620, delay: 120, fill: 'forwards' });
 
-  setTimeout(() => {
-    cur = to; paint(to);
+  // Wait for the old drink to leave and the new pictures to arrive, but never for long
+  Promise.all([wait(calm ? 0 : 230), Promise.race([worldPictures(to), wait(1200)])]).then(() => {
+    cur = to; paint(to); loadNear(to);
     bgEl = makeBg(d); wordEl = makeWord(d); scene = makeScene(d);
     const at = dir > 0 ? '104% 46%' : '-4% 46%';
     // New colour grows across the screen as a circle
@@ -210,7 +222,7 @@ function go(to, dir) {
     setTimeout(() => { showInfo(d, to); showPanel(to); enterText(info, 0); enterText(panel.firstElementChild, 60); }, calm ? 0 : 360);
     setTimeout(() => { oldS.remove(); oldW.remove(); }, calm ? 20 : 700);
     setTimeout(() => { busy = false; if (queued) { const q = queued; queued = null; go(...q); } }, calm ? 30 : 1000);
-  }, calm ? 0 : 230);
+  });
 }
 
 /* ---------- Dock, keys, dragging ---------- */
@@ -385,9 +397,8 @@ function open() {
   anim($('#top'), [{ opacity: 0, translate: '0 -30px' }, { opacity: 1, translate: '0 0' }], { duration: 900, delay: 800, easing: EASE, fill: 'backwards' });
 }
 $('#skip').onclick = open;
-// Load every picture early so switching drinks never shows a gap
-const all = new Set(D.flatMap(d => ['cup-' + d.id, ...d.items.map(i => i[0])]));
-all.forEach(n => { const i = new Image(); i.src = IMG(n); });
+// The first drink loads behind the curtain, its neighbours when the browser has time
+worldPictures(0).then(() => loadNear(0));
 const fonts = document.fonts ? Promise.all(['400 40px Anton', 'italic 400 40px Lora', '500 14px Sora'].map(f => document.fonts.load(f))).catch(() => 0) : Promise.resolve();
 Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).then(() => {
   start();
