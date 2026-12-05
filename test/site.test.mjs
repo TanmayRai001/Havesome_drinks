@@ -35,6 +35,15 @@ test('nothing scrolls sideways on a phone', async () => {
   await page.size(1440, 900);
 });
 
+test('add to bag takes the drink shown on the panel, even mid-switch', async () => {
+  await page.load();
+  await thumb(1);
+  await sleep(300);
+  const shown = await page.run(TITLE);
+  await page.run(`document.querySelector('#panel .add').click()`);
+  assert.equal(await page.run(`document.querySelector('#bagList h3').textContent`), `${shown} × 1`);
+});
+
 test('no script errors', () => {
   assert.deepEqual(page.errors, []);
 });

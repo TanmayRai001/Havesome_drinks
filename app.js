@@ -121,6 +121,7 @@ const pick = D.map(d => ({ o: d.opts.map(o => o[2]), x: new Set(), q: 1 }));
 const unit = i => D[i].price + D[i].opts.reduce((s, o, k) => s + o[1][pick[i].o[k]][1], 0) + [...pick[i].x].reduce((s, e) => s + D[i].extras[e][1], 0);
 function showPanel(i) {
   const d = D[i], p = pick[i];
+  panel.dataset.i = i; // the drink these buttons belong to, which can lag behind `cur` mid-switch
   panel.innerHTML = `<div class="panel-in"><header>Make it yours<small>${d.name}</small></header>` +
     d.opts.map((o, k) => `<fieldset><legend>${o[0]}</legend><div class="opts">${o[1].map((v, n) => `<button type="button" data-o="${k}" data-n="${n}" aria-pressed="${p.o[k] === n}">${v[0]}${v[1] && k ? ' +' + inr(v[1]) : ''}</button>`).join('')}</div></fieldset>`).join('') +
     `<fieldset class="ext"><legend>Extras</legend>${d.extras.map((e, n) => `<button type="button" data-x="${n}" aria-pressed="${p.x.has(n)}"><i></i>${e[0]}<span>+${inr(e[1])}</span></button>`).join('')}</fieldset>
@@ -128,17 +129,17 @@ function showPanel(i) {
 }
 panel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const p = pick[cur], ds = b.dataset;
+  const i = +panel.dataset.i, p = pick[i], ds = b.dataset;
   if (ds.o) { p.o[ds.o] = +ds.n; $$(`[data-o="${ds.o}"]`, panel).forEach(x => x.setAttribute('aria-pressed', x === b)); }
   else if (ds.x) { const n = +ds.x; p.x.has(n) ? p.x.delete(n) : p.x.add(n); b.setAttribute('aria-pressed', p.x.has(n)); }
   else if (ds.q) { p.q = Math.min(12, Math.max(1, p.q + +ds.q)); $('output', panel).textContent = p.q; }
   else if (b.classList.contains('add')) {
-    const d = D[cur];
-    addBag(cur, unit(cur), p.q, d.opts.map((o, k) => o[1][p.o[k]][0]).concat([...p.x].map(n => d.extras[n][0])).join(', '));
+    const d = D[i];
+    addBag(i, unit(i), p.q, d.opts.map((o, k) => o[1][p.o[k]][0]).concat([...p.x].map(n => d.extras[n][0])).join(', '));
     const c = $('.cup-wrap', scene);
     anim(c, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-54%) scale(1.05) rotate(3deg)' }, { transform: 'translate(-50%,-50%)' }], { duration: 650, easing: EASE });
   }
-  const s = $('.sum', panel); if (s) s.textContent = inr(unit(cur) * p.q);
+  const s = $('.sum', panel); if (s) s.textContent = inr(unit(i) * p.q);
 });
 panel.addEventListener('submit', e => e.preventDefault());
 
