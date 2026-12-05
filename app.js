@@ -222,6 +222,7 @@ $('#next').onclick = () => go(cur + 1, 1);
 $('#prev').onclick = () => go(cur - 1, -1);
 $('[data-next]').addEventListener('click', () => go(cur + 1, 1));
 addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // leave browser shortcuts alone
   if (/INPUT|TEXTAREA/.test(e.target.tagName) || scrollY > innerHeight * .6 || bag.classList.contains('open')) return;
   if (e.key === 'ArrowRight') go(cur + 1, 1);
   if (e.key === 'ArrowLeft') go(cur - 1, -1);

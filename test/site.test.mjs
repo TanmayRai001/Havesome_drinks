@@ -54,6 +54,16 @@ test('the last drink chosen wins', async () => {
   assert.equal(await page.run(TITLE), NAMES[2]);
 });
 
+test('arrow keys switch drinks only without Alt, Ctrl or Command', async () => {
+  const press = extra => page.run(`dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, ${extra} })); 1`);
+  await page.load();
+  for (const key of ['altKey', 'ctrlKey', 'metaKey']) await press(`${key}: true`);
+  await sleep(1500);
+  assert.equal(await page.run(TITLE), NAMES[0]);
+  await press('');
+  await page.until(`${TITLE} === '${NAMES[5]}'`);
+});
+
 test('no script errors', () => {
   assert.deepEqual(page.errors, []);
 });
