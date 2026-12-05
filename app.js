@@ -170,8 +170,8 @@ function enterText(el, delay) {
 }
 function go(to, dir) {
   to = (to + D.length) % D.length;
+  if (busy) { queued = [to, dir]; return; } // always remember the latest choice
   if (to === cur) return;
-  if (busy) { queued = [to, dir]; return; }
   busy = true;
   dir = dir || (to > cur ? 1 : -1);
   const d = D[to], oldS = scene, oldW = wordEl, oldB = bgEl, w = innerWidth;

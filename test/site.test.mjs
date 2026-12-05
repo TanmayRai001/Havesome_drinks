@@ -44,6 +44,16 @@ test('add to bag takes the drink shown on the panel, even mid-switch', async () 
   assert.equal(await page.run(`document.querySelector('#bagList h3').textContent`), `${shown} × 1`);
 });
 
+test('the last drink chosen wins', async () => {
+  await page.load();
+  await thumb(2);
+  await sleep(300);
+  await thumb(4);
+  await thumb(2);
+  await sleep(3000);
+  assert.equal(await page.run(TITLE), NAMES[2]);
+});
+
 test('no script errors', () => {
   assert.deepEqual(page.errors, []);
 });
