@@ -2,6 +2,8 @@
 
 **Six drinks, six worlds.** An animated drink-brand website written in plain HTML, CSS and JavaScript. No framework, no build step, no JavaScript libraries.
 
+### [Try it live](https://tanmayrai001.github.io/Havesome_drinks/)
+
 ![Switching between the six Havesome drinks](docs/demo.webp)
 
 ## What it does
