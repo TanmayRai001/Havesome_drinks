@@ -36,7 +36,7 @@ export async function open(root, { width = 1440, height = 900 } = {}) {
   const exe = BROWSERS.find(p => p && existsSync(p));
   if (!exe) throw new Error('No Chrome or Edge found. Set CHROME_PATH.');
   const profile = mkdtempSync(join(tmpdir(), 'havesome-'));
-  const browser = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', 'about:blank']);
+  const browser = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', 'about:blank'], { stdio: 'ignore' });
 
   const portFile = join(profile, 'DevToolsActivePort');
   let target;
@@ -90,8 +90,10 @@ export async function open(root, { width = 1440, height = 900 } = {}) {
     ws.close();
     const gone = new Promise(r => browser.once('exit', r));
     browser.kill();
+    server.closeAllConnections();
     server.close();
-    await gone;
+    await Promise.race([gone, sleep(5000)]);
+    browser.unref();
     try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
   };
 
