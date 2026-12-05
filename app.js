@@ -337,12 +337,21 @@ function onScroll() {
 addEventListener('scroll', onScroll, { passive: true });
 
 /* ---------- Bag ---------- */
-const bag = $('#bag'), shade = $('#shade'); let lines = [];
+const bag = $('#bag'), shade = $('#shade');
+const BAG_KEY = 'havesome-bag';
+/* The saved bag, keeping only lines that still make sense. Storage can be blocked or hold old data. */
+function savedBag() {
+  try {
+    return JSON.parse(localStorage.getItem(BAG_KEY)).filter(l => D[l.i] && l.each > 0 && Number.isInteger(l.q) && l.q > 0 && /^[^<>&]*$/.test(l.note));
+  } catch { return []; }
+}
+let lines = savedBag();
 function addBag(i, each, q, note) {
   const same = lines.find(l => l.i === i && l.note === note); same ? (same.q += q) : lines.push({ i, each, q, note });
   drawBag(); const b = $('#bagBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); openBag(true);
 }
 function drawBag() {
+  try { localStorage.setItem(BAG_KEY, JSON.stringify(lines)); } catch { /* the bag still works for this visit */ }
   const n = lines.reduce((s, l) => s + l.q, 0), c = $('#bagCount'); c.textContent = n; c.hidden = !n;
   $('#bagList').innerHTML = lines.length ? lines.map((l, k) => `<li style="--c:${D[l.i].card}"><span class="pic"><img alt="" src="${IMG('cup-' + D[l.i].id)}"></span><div><h3>${D[l.i].name} × ${l.q}</h3><small>${l.note}</small><button class="rm" type="button" data-k="${k}">Remove</button></div><b>${inr(l.each * l.q)}</b></li>`).join('') : '<li class="empty">Your bag is empty.</li>';
   $('#bagTotal').textContent = inr(lines.reduce((s, l) => s + l.each * l.q, 0)); $('#checkout').disabled = !lines.length; $('#bagMsg').textContent = '';

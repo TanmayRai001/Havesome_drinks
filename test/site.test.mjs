@@ -64,6 +64,21 @@ test('arrow keys switch drinks only without Alt, Ctrl or Command', async () => {
   await page.until(`${TITLE} === '${NAMES[5]}'`);
 });
 
+test('the bag is still there after a reload', async () => {
+  await page.load();
+  await page.run(`document.querySelector('#panel .add').click()`);
+  await page.run(`document.querySelector('#panel .add').click()`);
+  await page.load({ keepStorage: true });
+  assert.equal(await page.run(`document.querySelector('#bagList h3').textContent`), 'Matcha Ritual × 2');
+  assert.equal(await page.run(`document.querySelector('#bagTotal').textContent`), '₹270');
+});
+
+test('a damaged saved bag is ignored', async () => {
+  await page.run(`localStorage.setItem('havesome-bag', '{not json')`);
+  await page.load({ keepStorage: true });
+  assert.equal(await page.run(`document.querySelector('#bagTotal').textContent`), '₹0');
+});
+
 test('no script errors', () => {
   assert.deepEqual(page.errors, []);
 });

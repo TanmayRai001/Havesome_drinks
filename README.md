@@ -13,7 +13,7 @@
 - **A world for every drink.** Matcha, caramel, strawberry, mango, berry and mocha each bring their own colours, giant headline word and floating ingredients.
 - **Animated switching.** The new colour opens as a growing circle, the old ingredients scatter and the new word climbs in letter by letter. Use the arrows, thumbnails, keyboard or drag.
 - **Make it yours.** Size, milk, ice or texture, sweetness and extras, with the price in rupees updating as you choose.
-- **A working bag.** Add drinks, remove them and see the total.
+- **A working bag.** Add drinks, remove them and see the total. It is still there after a reload.
 - **A menu you can filter** by Coffee, Creamy or Fruity, with cards that tilt under the pointer.
 - **A logo that draws itself.** The arrow runs through the word on load, hover and tap, and takes on the shade of the current drink.
 - **Works on phones**, and calms its motion when the system asks for reduced motion.

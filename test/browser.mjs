@@ -78,7 +78,8 @@ export async function open(root, { width = 1440, height = 900 } = {}) {
     throw new Error('Timed out waiting for: ' + expression);
   };
   const size = (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
-  const load = async () => {
+  const load = async ({ keepStorage = false } = {}) => {
+    if (!keepStorage) await run('try { localStorage.clear() } catch {} 1');
     requests.length = 0;
     await send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/` });
     await sleep(200);
