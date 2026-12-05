@@ -374,6 +374,16 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && bag.classList.conta
 $('#bagList').addEventListener('click', e => { const b = e.target.closest('.rm'); if (b) { lines.splice(+b.dataset.k, 1); drawBag(); } });
 $('#checkout').onclick = () => { $('#bagMsg').textContent = 'Demo shop: checkout is not connected yet.'; };
 
+/* ---------- Social links: fill in your own; empty ones are not shown ---------- */
+const SOCIAL = {
+  Instagram: '',
+  TikTok: '',
+  Pinterest: '',
+};
+const links = Object.entries(SOCIAL).filter(([, url]) => url);
+$('#follow ul').innerHTML = links.map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener">${name} ↗</a></li>`).join('');
+$('#follow').hidden = !links.length;
+
 /* ---------- Opening ---------- */
 const intro = $('#intro');
 /* The logo plays on load, hover and tap, and always finishes */
